@@ -126,7 +126,7 @@ class MainActivity : AppCompatActivity() {
             intent = Intent(Intent.ACTION_SENDTO).apply {
                 data = Uri.parse("mailto:")
                 if (email.isNotEmpty()) {
-                    putExtra(Intent.EXTRA_EMAIL, arrayOf(email)) 
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
                 }
                 putExtra(Intent.EXTRA_SUBJECT, "Informações do contato: " + nome)
                 putExtra(Intent.EXTRA_TEXT, resumo)
@@ -137,6 +137,24 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(this, "Nenhum aplicativo de e-mail encontrado", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        binding.btEnviarSms.setOnClickListener {
+            val intent : Intent
+            val telefone : String = binding.etTelefone.text.toString()
+            val mensagem : String
+
+            mensagem =  "ID        : " + binding.etId.text.toString()  + "\n" +
+                        "Nome     : " + binding.etNome.text.toString()      + "\n" +
+                        "Telefone: " + binding.etTelefone.text.toString() + "\n" +
+                        "Email     : " + binding.etEmail.text.toString().trim() + "\n" +
+                        "Data de Cadastro         : " + binding.etDatacadastro.text.toString()
+            intent = Intent(Intent.ACTION_SENDTO).apply {
+                data = Uri.parse("smsto:" + telefone)
+                putExtra("sms_body", mensagem)
+            }
+
+            startActivity(intent)
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
