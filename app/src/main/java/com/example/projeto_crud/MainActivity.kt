@@ -1,5 +1,6 @@
 package com.example.projeto_crud
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
 import android.view.inputmethod.InputBinding
@@ -37,7 +38,7 @@ class MainActivity : AppCompatActivity() {
                     binding.etNome.text.toString(),
                     binding.etTelefone.text.toString(),
                     binding.etEmail.text.toString(),
-                    binding.etDatacadastro.toString(),
+                    binding.etDatacadastro.text.toString(),
                 )
                 bd.incluirAgenda(age)
                 limpar()
@@ -75,11 +76,37 @@ class MainActivity : AppCompatActivity() {
                         limpar()
                         Toast.makeText(this, "Item excluído!", Toast.LENGTH_SHORT).show()
                     }
-                    .setNegativeButton("Não")
+                    .setNegativeButton("Não"){ dialog, which ->
+                       dialog.dismiss()
+                    }
+                    .show()
             }
             else{
                 Toast.makeText(this, "Selecione um cliente", Toast.LENGTH_LONG).show()
             }
+        }
+
+        binding.btConsultarPorId.setOnClickListener {
+            if (binding.etId.text.toString() != "") {
+                val age: Agenda?
+                age = bd.pesquisar(binding.etId.text.toString().toInt())
+                if (age != null) {
+                    binding.etNome.setText(age.nome)
+                    binding.etTelefone.setText(age.telefone)
+                    binding.etEmail.setText(age.email)
+                    binding.etDatacadastro.setText(age.dataCadastro)
+                }
+                else {
+                    Toast.makeText(this, "Registro não encontrado", Toast.LENGTH_LONG).show()
+                    }
+                }
+            else {
+                Toast.makeText(this, "Preencha o campo ID", Toast.LENGTH_LONG).show()
+            }
+        }
+
+        binding.btLimpar.setOnClickListener{
+            limpar()
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -90,14 +117,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun limpar(){
-
+        binding.etId.setText("")
+        binding.etNome.setText("")
+        binding.etTelefone.setText("")
+        binding.etEmail.setText("")
+        binding.etDatacadastro.setText( obterDataAtual() )
+        binding.etNome.requestFocus()
     }
     private fun excluir(){
-
+        val age = Agenda(
+            binding.etId.text.toString().toInt(),
+            "",
+            "",
+            "",
+            ""
+            )
+        bd.excluirAgenda(age)
     }
+    @SuppressLint("SimpleDateFormat")
     private fun obterDataAtual() : String{
      val dataFormat : String
-     val formatador = SimpleDateFormat("DD/MM/YYYY")
+     val formatador = SimpleDateFormat("dd/MM/yyyy")
      dataFormat = formatador.format(Date())
      return dataFormat
     }
