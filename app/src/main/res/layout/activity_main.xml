@@ -168,10 +168,11 @@
                   android:layout_height="wrap_content"
                   android:text="Consultar por ID" />
 
-             <Button
-                  android:id="@+id/button14"
+              <Button
+                  android:id="@+id/btEnviarEmail"
                   android:layout_width="match_parent"
-                  android:layout_height="wrap_content" />
+                  android:layout_height="wrap_content"
+                  android:text="Enviar Email" />
 
               <Button
                   android:id="@+id/button16"

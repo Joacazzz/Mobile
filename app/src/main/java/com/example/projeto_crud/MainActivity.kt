@@ -2,6 +2,8 @@ package com.example.projeto_crud
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.inputmethod.InputBinding
 import android.widget.Toast
@@ -55,7 +57,7 @@ class MainActivity : AppCompatActivity() {
                     binding.etNome.text.toString(),
                     binding.etTelefone.text.toString(),
                     binding.etEmail.text.toString(),
-                    binding.etDatacadastro.toString(),
+                    binding.etDatacadastro.text.toString(),
                 )
                 bd.alterarAgenda(age)
                 limpar()
@@ -107,6 +109,34 @@ class MainActivity : AppCompatActivity() {
 
         binding.btLimpar.setOnClickListener{
             limpar()
+        }
+
+        binding.btEnviarEmail.setOnClickListener {
+            val intent: Intent
+            val email : String = binding.etEmail.text.toString().trim()
+            val nome : String = binding.etNome.text.toString()
+            val resumo : String
+
+            resumo ="ID        : " + binding.etId.text.toString()  + "\n" +
+                    "Nome     : " + nome      + "\n" +
+                    "Telefone: " + binding.etTelefone.text.toString() + "\n" +
+                    "Email     : " + email + "\n" +
+                    "Data de Cadastro         : " + binding.etDatacadastro.text.toString()
+
+            intent = Intent(Intent.ACTION_SENDTO).apply {
+                data = Uri.parse("mailto:")
+                if (email.isNotEmpty()) {
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf(email)) 
+                }
+                putExtra(Intent.EXTRA_SUBJECT, "Informações do contato: " + nome)
+                putExtra(Intent.EXTRA_TEXT, resumo)
+            }
+
+            if (intent.resolveActivity(getPackageManager()) != null) {
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "Nenhum aplicativo de e-mail encontrado", Toast.LENGTH_SHORT).show()
+            }
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
